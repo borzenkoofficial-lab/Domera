@@ -57,5 +57,7 @@ const home=document.getElementById('home'),catalog=document.getElementById('cata
 function openCity(e,city){e.preventDefault();history.pushState({city},'', '#/'+city);showCity(city)}
 function showCity(city){const name=city==='ryazan'?'Рязани':'Москве';document.getElementById('catalog-title').textContent='Недвижимость в '+name;document.getElementById('crumb-city').textContent=city==='ryazan'?'РЯЗАНЬ':'МОСКВА';home.classList.add('hidden');catalog.classList.add('active');window.scrollTo(0,0)}
 function goHome(e){if(e)e.preventDefault();history.pushState({},'','#');catalog.classList.remove('active');home.classList.remove('hidden');window.scrollTo(0,0)}
-function syncRoute(){const p=location.hash.replace(/^#\\/?/,'');if(p==='ryazan'||p==='moscow')showCity(p);else{catalog.classList.remove('active');home.classList.remove('hidden')}}\nwindow.addEventListener('popstate',syncRoute);window.addEventListener('hashchange',syncRoute);syncRoute();\n</script>
+function syncRoute(){const p=location.hash.startsWith('#/')?location.hash.slice(2):'';if(p==='ryazan'||p==='moscow')showCity(p);else{catalog.classList.remove('active');home.classList.remove('hidden')}}
+window.addEventListener('popstate',syncRoute);window.addEventListener('hashchange',syncRoute);syncRoute();
+</script>
 </body></html>
