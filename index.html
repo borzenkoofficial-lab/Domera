@@ -41,8 +41,8 @@ footer{padding:28px 6%;border-top:1px solid rgba(207,183,151,.2);color:#91897f;f
 <main id="cities">
 <p class="eyebrow">НЕДВИЖИМОСТЬ. ВОЗМОЖНОСТИ. РЕШЕНИЯ.</p><h1 class="hero-title">Выберите город</h1>
 <div class="city-grid">
-<a class="city-card ryazan" href="/ryazan" onclick="openCity(event,'ryazan')"><div class="city-info"><div><div class="city-label"><svg class="pin" viewBox="0 0 20 26" fill="none"><path d="M10 1.5C5.4 1.5 2 5 2 9.4c0 6 8 15 8 15s8-9 8-15c0-4.4-3.4-7.9-8-7.9Z" fill="currentColor"/><circle cx="10" cy="9.5" r="3" fill="#171411"/></svg><span class="city-name">Рязань</span></div><p class="city-caption">Недвижимость в Рязани</p></div><span class="circle-arrow">→</span></div></a>
-<a class="city-card moscow" href="/moscow" onclick="openCity(event,'moscow')"><div class="city-info"><div><div class="city-label"><svg class="pin" viewBox="0 0 20 26" fill="none"><path d="M10 1.5C5.4 1.5 2 5 2 9.4c0 6 8 15 8 15s8-9 8-15c0-4.4-3.4-7.9-8-7.9Z" fill="currentColor"/><circle cx="10" cy="9.5" r="3" fill="#171411"/></svg><span class="city-name">Москва</span></div><p class="city-caption">Недвижимость в Москве</p></div><span class="circle-arrow">→</span></div></a>
+<a class="city-card ryazan" href="#/ryazan" onclick="openCity(event,'ryazan')"><div class="city-info"><div><div class="city-label"><svg class="pin" viewBox="0 0 20 26" fill="none"><path d="M10 1.5C5.4 1.5 2 5 2 9.4c0 6 8 15 8 15s8-9 8-15c0-4.4-3.4-7.9-8-7.9Z" fill="currentColor"/><circle cx="10" cy="9.5" r="3" fill="#171411"/></svg><span class="city-name">Рязань</span></div><p class="city-caption">Недвижимость в Рязани</p></div><span class="circle-arrow">→</span></div></a>
+<a class="city-card moscow" href="#/moscow" onclick="openCity(event,'moscow')"><div class="city-info"><div><div class="city-label"><svg class="pin" viewBox="0 0 20 26" fill="none"><path d="M10 1.5C5.4 1.5 2 5 2 9.4c0 6 8 15 8 15s8-9 8-15c0-4.4-3.4-7.9-8-7.9Z" fill="currentColor"/><circle cx="10" cy="9.5" r="3" fill="#171411"/></svg><span class="city-name">Москва</span></div><p class="city-caption">Недвижимость в Москве</p></div><span class="circle-arrow">→</span></div></a>
 </div>
 <div class="bottom-row"><div class="metrics"><div class="metric"><div class="metric-value">2</div><div class="metric-label">Города присутствия</div></div><div class="metric"><div class="metric-value">3</div><div class="metric-label">Направления работы</div></div><div class="metric"><div class="metric-value">DOMERA</div><div class="metric-label">Единый стандарт сервиса</div></div></div><div class="bottom-promise"><span>Премиальный подход<br>к рынку недвижимости</span></div></div>
 </main></div>
@@ -54,10 +54,8 @@ footer{padding:28px 6%;border-top:1px solid rgba(207,183,151,.2);color:#91897f;f
 </section>
 <script>
 const home=document.getElementById('home'),catalog=document.getElementById('catalog');
-function openCity(e,city){e.preventDefault();history.pushState({city},'', '/'+city);showCity(city)}
+function openCity(e,city){e.preventDefault();history.pushState({city},'', '#/'+city);showCity(city)}
 function showCity(city){const name=city==='ryazan'?'Рязани':'Москве';document.getElementById('catalog-title').textContent='Недвижимость в '+name;document.getElementById('crumb-city').textContent=city==='ryazan'?'РЯЗАНЬ':'МОСКВА';home.classList.add('hidden');catalog.classList.add('active');window.scrollTo(0,0)}
-function goHome(e){if(e)e.preventDefault();history.pushState({},'','/');catalog.classList.remove('active');home.classList.remove('hidden');window.scrollTo(0,0)}
-window.addEventListener('popstate',()=>{const p=location.pathname.replace(/^\//,'');if(p==='ryazan'||p==='moscow')showCity(p);else{catalog.classList.remove('active');home.classList.remove('hidden')}})
-if(location.pathname==='/ryazan'||location.pathname==='/moscow')showCity(location.pathname.slice(1));
-</script>
+function goHome(e){if(e)e.preventDefault();history.pushState({},'','#');catalog.classList.remove('active');home.classList.remove('hidden');window.scrollTo(0,0)}
+function syncRoute(){const p=location.hash.replace(/^#\\/?/,'');if(p==='ryazan'||p==='moscow')showCity(p);else{catalog.classList.remove('active');home.classList.remove('hidden')}}\nwindow.addEventListener('popstate',syncRoute);window.addEventListener('hashchange',syncRoute);syncRoute();\n</script>
 </body></html>
