@@ -214,7 +214,7 @@ window.addEventListener('popstate',syncRoute);window.addEventListener('hashchang
   const page=document.getElementById('property-page');document.getElementById('home').classList.add('hidden');document.getElementById('catalog').classList.remove('active');page.classList.add('active');
   document.querySelector('.property-title').textContent=x.title;
   document.querySelector('.property-subtitle').textContent=[x.type,x.address].filter(Boolean).join(' · ');
-  document.querySelector('.property-status').textContent='ОБЪЕКТ DOMERA';
+  document.querySelector('.property-status').textContent=x.isDemo?'ДЕМО · ИЛЛЮСТРАТИВНЫЕ ФОТО':'ОБЪЕКТ DOMERA';
   const gallery=document.querySelector('.property-gallery'),pics=(x.photos||[]).slice(0,2);if(x.plan)pics.push(x.plan);
   gallery.innerHTML=(pics.length?pics.slice(0,3).map((src,i)=>'<div class="gallery-frame"><img alt="Фотография объекта '+(i+1)+'" src="'+src+'" style="width:100%;height:100%;object-fit:cover"><span class="gallery-index">'+String(i+1).padStart(2,'0')+'</span></div>').join(''):'<div class="gallery-frame"><div class="gallery-placeholder"><strong>Фотографии готовятся</strong><span>УТОЧНИТЕ НАЛИЧИЕ У СПЕЦИАЛИСТА DOMERA</span></div></div>');
   document.querySelector('.property-description').textContent=x.description||'Подробная информация об объекте предоставляется специалистом DOMERA.';
