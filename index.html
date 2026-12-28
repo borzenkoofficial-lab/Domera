@@ -161,4 +161,33 @@ function syncRoute(){const p=location.hash.startsWith('#/')?location.hash.slice(
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&notice.classList.contains('visible'))closeNotice()});
 window.addEventListener('popstate',syncRoute);window.addEventListener('hashchange',syncRoute);syncRoute();
 </script>
+
+<script>
+/* DOMERA catalogue integration: show only explicitly published local records. */
+(function(){
+ const KEY='domera_properties_v1';
+ const cityNames={moscow:'Москва',ryazan:'Рязань'};
+ function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+ function formatPrice(v){return v?new Intl.NumberFormat('ru-RU').format(Number(v))+' ₽':'По запросу'}
+ function renderPublished(){
+  const root=document.getElementById('catalog-results');if(!root)return;
+  let all=[];try{all=JSON.parse(localStorage.getItem(KEY)||'[]')}catch{}
+  const hash=location.hash||'',city=hash.includes('ryazan')?'ryazan':'moscow';
+  const items=all.filter(x=>x.city===city&&x.status==='published');
+  const label={sale:'Продажа',rent:'Аренда',investment:'Инвестиции'};
+  const cards=items.map(x=>'<a class="listing-card" href="#/'+city+'/object-'+encodeURIComponent(x.id)+'" data-listing="'+esc(x.id)+'"><div class="listing-image" style="'+(x.photos&&x.photos[0]?'background-image:url(&quot;'+x.photos[0]+'&quot;)':'')+'">'+(!x.photos||!x.photos[0]?'<span>DOMERA</span>':'')+'<i>'+esc(label[x.operation]||'Недвижимость')+'</i></div><div class="listing-copy"><div class="listing-type">'+esc(x.type)+' · '+esc(x.rooms||'')+'</div><h3>'+esc(x.title)+'</h3><p>'+esc(x.address||cityNames[city])+'</p><div class="listing-bottom"><strong>'+formatPrice(x.price)+'</strong><span>'+esc(x.area||'—')+' м²　→</span></div></div></a>').join('');
+  const old=root.querySelector('.listing-grid');if(old)old.remove();
+  const empty=root.querySelector('.empty-state');if(items.length){if(empty)empty.remove();root.insertAdjacentHTML('beforeend','<div class="listing-grid">'+cards+'</div>')}else if(!empty){root.insertAdjacentHTML('beforeend','<div class="empty-state"><div class="empty-copy"><h3>Подборка формируется</h3><p id="empty-description">В выбранном городе пока нет опубликованных объектов. Оставьте запрос — специалист DOMERA подготовит персональную подборку.</p></div><div class="empty-mark" aria-hidden="true">D.</div></div>')}
+  const count=root.querySelector('.results-count');if(count)count.textContent=items.length?items.length+' ОБЪЕКТА':'ЧАСТНАЯ ПОДБОРКА';
+ }
+ const style=document.createElement('style');style.textContent='.listing-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:22px}.listing-card{display:block;background:#f7f4ef;border:1px solid #d5cec3;color:#191817;min-width:0;transition:transform .25s,box-shadow .25s}.listing-card:hover{transform:translateY(-3px);box-shadow:0 14px 35px #19181718}.listing-image{height:210px;background:#29241e center/cover;display:grid;place-items:center;position:relative;color:#c8ad89;font:400 30px Georgia}.listing-image i{position:absolute;left:12px;top:12px;background:#171513;color:#e9dfd3;padding:7px 9px;font:9px Arial;letter-spacing:.1em;font-style:normal}.listing-copy{padding:17px}.listing-type{font-size:9px;color:#887b6c;letter-spacing:.12em;text-transform:uppercase}.listing-copy h3{font:400 25px Georgia;margin:9px 0}.listing-copy p{font-size:11px;color:#756c62;margin:0 0 16px}.listing-bottom{border-top:1px solid #ded7ce;padding-top:13px;display:flex;justify-content:space-between;gap:8px;font-size:11px}.listing-bottom strong{font-weight:500}.listing-bottom span{color:#766d63}@media(max-width:900px){.listing-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.listing-grid{grid-template-columns:1fr}.listing-image{height:220px}}';
+ document.head.appendChild(style);
+ const target=document.getElementById('catalog');if(target)new MutationObserver(()=>{if(target.classList.contains('active'))renderPublished()}).observe(target,{attributes:true,attributeFilter:['class']});
+ window.addEventListener('storage',renderPublished);window.addEventListener('hashchange',()=>setTimeout(renderPublished,0));
+ const original=window.showCity;if(typeof original==='function')window.showCity=function(city){original(city);renderPublished()};
+ const originalProp=window.openProperty;if(typeof originalProp==='function')window.openProperty=function(e,city){originalProp(e,city);renderPublished()};
+ if(location.hash.startsWith('#/'))setTimeout(renderPublished,0);
+})();
+</script>
+
 </body></html>
