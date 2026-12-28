@@ -173,7 +173,21 @@ window.addEventListener('popstate',syncRoute);window.addEventListener('hashchang
   const root=document.getElementById('catalog-results');if(!root)return;
   let all=[];try{all=JSON.parse(localStorage.getItem(KEY)||'[]')}catch{}
   const hash=location.hash||'',city=hash.includes('ryazan')?'ryazan':'moscow';
-  const items=all.filter(x=>x.city===city&&x.status==='published');
+  const operation=({Купить:'sale',Снять:'rent',Инвестиции:'investment'})[activeOperation]||'sale';
+  const type=document.getElementById('property-type')?.value||'';
+  const rooms=document.getElementById('property-rooms')?.value||'';
+  const budget=document.getElementById('property-budget')?.value||'';
+  const area=document.getElementById('property-area')?.value||'';
+  const items=all.filter(x=>{
+   if(x.city!==city||x.status!=='published')return false;
+   if(operation&&x.operation!==operation)return false;
+   if(type&&x.type!==type)return false;
+   if(rooms&&String(x.rooms||'')!==rooms.replace(' комнаты','').replace(' комната','').replace(' комнат',''))return false;
+   const p=Number(x.price||0),a=Number(x.area||0);
+   if(budget&&p){if(budget==='До 10 млн ₽'&&p>10000000)return false;if(budget==='10–20 млн ₽'&&(p<10000000||p>20000000))return false;if(budget==='20–40 млн ₽'&&(p<20000000||p>40000000))return false;if(budget==='От 40 млн ₽'&&p<40000000)return false}
+   if(area&&a){if(area==='До 40 м²'&&a>40)return false;if(area==='40–70 м²'&&(a<40||a>70))return false;if(area==='70–100 м²'&&(a<70||a>100))return false;if(area==='От 100 м²'&&a<100)return false}
+   return true;
+  });
   const label={sale:'Продажа',rent:'Аренда',investment:'Инвестиции'};
   const cards=items.map(x=>'<a class="listing-card" href="#/'+city+'/object-'+encodeURIComponent(x.id)+'" data-listing="'+esc(x.id)+'"><div class="listing-image" style="'+(x.photos&&x.photos[0]?'background-image:url(&quot;'+x.photos[0]+'&quot;)':'')+'">'+(!x.photos||!x.photos[0]?'<span>DOMERA</span>':'')+'<i>'+esc(label[x.operation]||'Недвижимость')+'</i></div><div class="listing-copy"><div class="listing-type">'+esc(x.type)+' · '+esc(x.rooms||'')+'</div><h3>'+esc(x.title)+'</h3><p>'+esc(x.address||cityNames[city])+'</p><div class="listing-bottom"><strong>'+formatPrice(x.price)+'</strong><span>'+esc(x.area||'—')+' м²　→</span></div></div></a>').join('');
   const old=root.querySelector('.listing-grid');if(old)old.remove();
@@ -184,10 +198,35 @@ window.addEventListener('popstate',syncRoute);window.addEventListener('hashchang
  document.head.appendChild(style);
  const target=document.getElementById('catalog');if(target)new MutationObserver(()=>{if(target.classList.contains('active'))renderPublished()}).observe(target,{attributes:true,attributeFilter:['class']});
  window.addEventListener('storage',renderPublished);window.addEventListener('hashchange',()=>setTimeout(renderPublished,0));
+ function showListing(city,id){
+  let data=[];try{data=JSON.parse(localStorage.getItem(KEY)||'[]')}catch{}
+  const x=data.find(v=>v.id===id&&v.city===city&&v.status==='published');if(!x)return;
+  const page=document.getElementById('property-page');document.getElementById('home').classList.add('hidden');document.getElementById('catalog').classList.remove('active');page.classList.add('active');
+  document.querySelector('.property-title').textContent=x.title;
+  document.querySelector('.property-subtitle').textContent=[x.type,x.address].filter(Boolean).join(' · ');
+  document.querySelector('.property-status').textContent='ОБЪЕКТ DOMERA';
+  const gallery=document.querySelector('.property-gallery'),pics=(x.photos||[]).slice(0,2);if(x.plan)pics.push(x.plan);
+  gallery.innerHTML=(pics.length?pics.slice(0,3).map((src,i)=>'<div class="gallery-frame"><img alt="Фотография объекта '+(i+1)+'" src="'+src+'" style="width:100%;height:100%;object-fit:cover"><span class="gallery-index">'+String(i+1).padStart(2,'0')+'</span></div>').join(''):'<div class="gallery-frame"><div class="gallery-placeholder"><strong>Фотографии готовятся</strong><span>УТОЧНИТЕ НАЛИЧИЕ У СПЕЦИАЛИСТА DOMERA</span></div></div>');
+  document.querySelector('.property-description').textContent=x.description||'Подробная информация об объекте предоставляется специалистом DOMERA.';
+  const specs=document.querySelectorAll('.property-spec strong');[x.area?x.area+' м²':'—',x.rooms||'—',x.floor||'—',x.type||'—'].forEach((v,i)=>{if(specs[i])specs[i].textContent=v});
+  document.querySelector('.property-price').textContent=x.price?new Intl.NumberFormat('ru-RU').format(Number(x.price))+' ₽':'По запросу';
+  document.querySelector('.property-extra p').textContent=x.address||'Точная локация предоставляется по запросу.';
+  document.querySelector('.property-price-label').textContent=x.operation==='rent'?'Аренда объекта':x.operation==='investment'?'Инвестиционное предложение':'Стоимость объекта';
+  const cityLink=document.getElementById('property-city-link');cityLink.textContent=cityNames[city].toUpperCase();cityLink.setAttribute('onclick',"openCity(event,'"+city+"')");
+  const back=document.getElementById('property-back-link');back.href='#/'+city;back.setAttribute('onclick',"openCity(event,'"+city+"')");
+  document.title='DOMERA — '+x.title;window.scrollTo({top:0,behavior:'instant'});
+ }
+ function syncListingRoute(){
+  const match=location.hash.match(/^#\\/(moscow|ryazan)\\/object-(.+)$/);
+  if(match&&match[2]!=='demo')showListing(match[1],decodeURIComponent(match[2]));else renderPublished();
+ }
  const original=window.showCity;if(typeof original==='function')window.showCity=function(city){original(city);renderPublished()};
  const originalProp=window.openProperty;if(typeof originalProp==='function')window.openProperty=function(e,city){originalProp(e,city);renderPublished()};
- if(location.hash.startsWith('#/'))setTimeout(renderPublished,0);
-})();
+ window.addEventListener('hashchange',()=>setTimeout(syncListingRoute,0));
+ const filterForm=document.getElementById('catalog-filter');if(filterForm)filterForm.addEventListener('submit',()=>setTimeout(renderPublished,0));
+ document.querySelectorAll('.operation-tab').forEach(t=>t.addEventListener('click',()=>setTimeout(renderPublished,0)));
+ if(location.hash.startsWith('#/'))setTimeout(syncListingRoute,0);
+ })();
 </script>
 
 </body></html>
