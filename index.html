@@ -217,7 +217,7 @@ window.addEventListener('popstate',syncRoute);window.addEventListener('hashchang
   document.title='DOMERA — '+x.title;window.scrollTo({top:0,behavior:'instant'});
  }
  function syncListingRoute(){
-  const match=location.hash.match(/^#\\/(moscow|ryazan)\\/object-(.+)$/);
+  const parts=location.hash.split('/');const match=parts.length===3&&parts[0]==='#'&&(parts[1]==='moscow'||parts[1]==='ryazan')&&parts[2].startsWith('object-')?[null,parts[1],parts[2].slice(7)]:null;
   if(match&&match[2]!=='demo')showListing(match[1],decodeURIComponent(match[2]));else renderPublished();
  }
  const original=window.showCity;if(typeof original==='function')window.showCity=function(city){original(city);renderPublished()};
